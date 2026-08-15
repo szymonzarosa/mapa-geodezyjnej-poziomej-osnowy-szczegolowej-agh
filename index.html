@@ -136,6 +136,15 @@
                 
                 <h4 style="color: var(--accent-color); margin-bottom: 5px;" data-i18n="faq_q20">20. Jak zgłosić błąd lub potrzebną poprawkę?</h4>
                 <p style="font-size: 13px; color: var(--text-main); margin-bottom: 15px;" data-i18n="faq_a20">Jeśli zauważyłeś nieścisłość w danych lub błąd w działaniu narzędzi, skorzystaj z ikony zgłaszania błędów (przycisk z symbolem klucza) na pasku narzędzi. Wypełnij krótki formularz, który prześle Twoją uwagę bezpośrednio do zespołu projektowego.</p>
+				
+				<h4 style="color: var(--accent-color); margin-bottom: 5px;" data-i18n="faq_q21">21. Jak włączyć tryb ciemny w aplikacji?</h4>
+                <p style="font-size: 13px; color: var(--text-main); margin-bottom: 15px;" data-i18n="faq_a21">Kliknij przycisk zmiany motywu (ikona księżyca/słońca) znajdujący się na pasku narzędzi, aby przełączać się między jasnym i ciemnym wyglądem interfejsu.</p>
+                
+                <h4 style="color: var(--accent-color); margin-bottom: 5px;" data-i18n="faq_q22">22. Gdzie znajdę statystyki osnowy?</h4>
+                <p style="font-size: 13px; color: var(--text-main); margin-bottom: 15px;" data-i18n="faq_a22">Kliknij ikonę wykresu na pasku narzędzi. Otworzy się panel prezentujący wykresy stanu zachowania znaków oraz struktury klas osnowy w aktualnej bazie danych.</p>
+                
+                <h4 style="color: var(--accent-color); margin-bottom: 5px;" data-i18n="faq_q23">23. Jak zmienić język aplikacji?</h4>
+                <p style="font-size: 13px; color: var(--text-main); margin-bottom: 15px;" data-i18n="faq_a23">Użyj przycisku z napisem "EN" lub "PL" na samym dole paska narzędzi, aby przełączyć język całego interfejsu.</p>
             </div>
             <button id="closeFaqBtn" class="btn-primary" data-i18n="faq_close">Zamknij</button>
         </div>
@@ -348,28 +357,65 @@
     <div id="bugModal" class="modal-overlay">
         <div class="modal-content ui-panel" style="position: relative; max-width: 500px;">
             <span id="closeBugIcon" style="position: absolute; top: 15px; right: 20px; font-size: 28px; font-weight: bold; color: #9ca3af; cursor: pointer; line-height: 1;">&times;</span>
-            <div class="modal-header">
+            <div class="modal-header" style="margin-bottom: 15px;">
                 <h2 data-i18n="bug_title">Zgłoś problem</h2>
                 <h3 data-i18n="bug_subtitle">Opisz napotkany błąd w aplikacji</h3>
             </div>
             
+            <div class="measure-toggle" style="margin-bottom: 20px;">
+                <input type="radio" id="tab-bug" name="reportType" value="bug" checked>
+                <label for="tab-bug" data-i18n="bug_tab_app">Błąd aplikacji</label>
+                <input type="radio" id="tab-point" name="reportType" value="point">
+                <label for="tab-point" data-i18n="bug_tab_point">Stan punktu</label>
+            </div>
+            
             <form action="https://api.web3forms.com/submit" method="POST" id="bugFormElement">
-				<input type="hidden" name="access_key" value="2c8fe1cf-3063-469f-846d-dd4fe2bb49f3">
-				<input type="hidden" name="subject" value="Zgłoszenie błędu - Mapa Osnowy AGH">
-				<input type="hidden" name="from_name" value="Mapa Osnowy">
+                <input type="hidden" name="access_key" value="2c8fe1cf-3063-469f-846d-dd4fe2bb49f3">
+                <input type="hidden" name="subject" value="Zgłoszenie błędu - Mapa Osnowy AGH">
+                <input type="hidden" name="from_name" value="Mapa Osnowy">
     
-				<div class="modal-body" style="padding: 10px 0;">
-					<input type="text" name="Zgłaszający" id="bugReporter" data-i18n-placeholder="bug_email_ph" placeholder="Podaj swój e-mail" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; margin-bottom: 10px; outline: none;">                    
+                <div class="modal-body" style="padding: 0;">
+                    <input type="email" name="Zgłaszający" id="bugReporter" data-i18n-placeholder="bug_email_ph" placeholder="Podaj swój e-mail" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; margin-bottom: 10px; outline: none;">                    
         
-					<textarea name="Opis_problemu" id="bugDescription" rows="5" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; resize: vertical; outline: none;" data-i18n-placeholder="bug_desc_ph" placeholder="Opisz dokładnie, co nie działa lub co wymaga poprawy..."></textarea>
+                    <textarea name="Opis_problemu" id="bugDescription" rows="5" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; resize: vertical; outline: none;" data-i18n-placeholder="bug_desc_ph" placeholder="Opisz dokładnie, co nie działa lub co wymaga poprawy..."></textarea>
         
-					<div class="h-captcha" data-captcha="true" style="margin-top: 10px; display: flex; justify-content: center;"></div>
+                    <div class="h-captcha" data-captcha="true" style="margin-top: 10px; display: flex; justify-content: center;"></div>
         
-					<p style="font-size: 11px; color: #6b7280; margin-top: 10px; text-align: center;" data-i18n="bug_info">Zgłoszenie zostanie bezpośrednio przekazane do autorów projektu.</p>
-				</div>
+                    <p style="font-size: 11px; color: #6b7280; margin-top: 10px; text-align: center;" data-i18n="bug_info">Zgłoszenie zostanie bezpośrednio przekazane do autorów projektu.</p>
+                </div>
     
-				<button type="submit" id="sendBugBtn" class="btn-primary" data-i18n="bug_submit">Wyślij zgłoszenie</button>
-			</form>
+                <button type="submit" id="sendBugBtn" class="btn-primary" data-i18n="bug_submit">Wyślij zgłoszenie</button>
+            </form>
+
+            <form action="https://api.web3forms.com/submit" method="POST" id="pointFormElement" enctype="multipart/form-data" style="display: none;">
+                <input type="hidden" name="access_key" value="2c8fe1cf-3063-469f-846d-dd4fe2bb49f3">
+                <input type="hidden" name="subject" value="Zgłoszenie stanu punktu - Mapa Osnowy AGH">
+                <input type="hidden" name="from_name" value="Mapa Osnowy">
+    
+                <div class="modal-body" style="padding: 0;">
+                    <input type="email" name="Zgłaszający" id="pointReporter" data-i18n-placeholder="point_email_ph" placeholder="Twój e-mail" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; margin-bottom: 10px; outline: none;">                    
+        
+                    <textarea name="Opis_stanu" id="pointDescription" rows="5" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; resize: vertical; outline: none;" data-i18n-placeholder="point_desc_ph" placeholder="Podaj numer punktu i opisz jego stan (np. zniszczony, zasypany)..."></textarea>
+        
+                    <div class="file-upload-wrapper" style="margin-top: 15px; position: relative;">
+						<input type="file" name="Zdjecie" id="pointPhotoInput" accept=".jpg, .jpeg, .png" style="position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; left: 0; top: 0;">
+						<div id="fileUploadDisplay" style="border: 2px dashed var(--accent-color); border-radius: 6px; padding: 15px; text-align: center; background: rgba(0, 86, 179, 0.05); color: var(--accent-color); transition: background-color 0.2s; pointer-events: none;">
+							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 5px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+							<div style="font-size: 12px; font-weight: 600;" data-i18n="point_file_label">Kliknij lub przeciągnij zdjęcie (JPG, PNG)</div>
+							<div id="fileSelectedContainer" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;">
+								<div id="fileNameDisplay" style="font-size: 11px; color: var(--text-muted);" data-i18n="point_no_file">Nie wybrano pliku</div>
+								<button type="button" id="removeFileBtn" style="display: none; background: var(--danger-color); color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; align-items: center; justify-content: center; z-index: 3; pointer-events: auto;" title="Usuń plik">&times;</button>
+							</div>
+						</div>
+					</div>
+
+                    <div class="h-captcha" data-captcha="true" style="margin-top: 10px; display: flex; justify-content: center;"></div>
+        
+                    <p style="font-size: 11px; color: #6b7280; margin-top: 10px; text-align: center;" data-i18n="bug_info">Zgłoszenie zostanie bezpośrednio przekazane do autorów projektu.</p>
+                </div>
+    
+                <button type="submit" id="sendPointBtn" class="btn-primary" data-i18n="bug_submit">Wyślij zgłoszenie</button>
+            </form>
         </div>
     </div>
 
@@ -444,14 +490,60 @@
             <h2 data-i18n="stats_title">Pulpit Statystyk</h2>
             <h3 data-i18n="stats_subtitle">Analiza danych osnowy geodezyjnej</h3>
         </div>
-        <div class="modal-body" style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around;">
-            <div style="width: 100%; max-width: 350px; text-align: center;">
-                <h4 data-i18n="stats_chart1">Stan zachowania znaków</h4>
-                <canvas id="chartStan"></canvas>
+        
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 20px; padding-top: 10px;">
+            
+            <div style="display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 160px; background: var(--bg-panel); padding: 15px 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-color); display: flex; align-items: center; gap: 15px;">
+                    <div style="background: rgba(0, 86, 179, 0.1); padding: 12px; border-radius: 50%; color: var(--accent-color); display: flex; align-items: center; justify-content: center;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: 800; color: var(--text-strong); line-height: 1.1;" id="statTotal">0</div>
+                        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;" data-i18n="stats_total">Łączna liczba punktów</div>
+                    </div>
+                </div>
+                <div style="flex: 1; min-width: 160px; background: var(--bg-panel); padding: 15px 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-color); display: flex; align-items: center; gap: 15px;">
+                    <div style="background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 50%; color: var(--success-color); display: flex; align-items: center; justify-content: center;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: 800; color: var(--text-strong); line-height: 1.1;" id="statPreserved">0%</div>
+                        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;" data-i18n="stats_preserved">W stanie dobrym</div>
+                    </div>
+                </div>
             </div>
-            <div style="width: 100%; max-width: 350px; text-align: center;">
-                <h4 data-i18n="stats_chart2">Struktura klas osnowy</h4>
-                <canvas id="chartKlasa"></canvas>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; background: var(--bg-panel); padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-color); max-height: 60vh; overflow-y: auto;">
+                
+                <div style="display: flex; flex-direction: column;">
+                    <h4 data-i18n="stats_chart1" style="color: var(--text-strong); margin-bottom: 15px; font-size: 14px; text-align: center;">Stan zachowania znaków</h4>
+                    <div style="position: relative; width: 100%; height: 220px;">
+                        <canvas id="chartStan"></canvas>
+                    </div>
+                </div>
+                
+                <div style="display: flex; flex-direction: column;">
+                    <h4 data-i18n="stats_chart2" style="color: var(--text-strong); margin-bottom: 15px; font-size: 14px; text-align: center;">Struktura klas osnowy</h4>
+                    <div style="position: relative; width: 100%; height: 220px;">
+                        <canvas id="chartKlasa"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <h4 data-i18n="stats_chart3" style="color: var(--text-strong); margin-bottom: 15px; font-size: 14px; text-align: center;">Rodzaje stabilizacji</h4>
+                    <div style="position: relative; width: 100%; height: 220px;">
+                        <canvas id="chartStab"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <h4 data-i18n="stats_chart4" style="color: var(--text-strong); margin-bottom: 15px; font-size: 14px; text-align: center;">Typy znaków</h4>
+                    <div style="position: relative; width: 100%; height: 220px;">
+                        <canvas id="chartTyp"></canvas>
+                    </div>
+                </div>
+                
             </div>
         </div>
     </div>

@@ -1,5 +1,3 @@
-// tutorial.js
-
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { t } from './i18n.js';
@@ -15,12 +13,37 @@ function getDriverConfig() {
     };
 }
 
-function getSteps(isMobile) {
+function getSteps(isMobile, map) {
     const steps = [
         { popover: { title: t('tut_start_title'), description: t('tut_start_desc') } },
-        { element: '.search-container', popover: { title: t('tut_search_title'), description: t('tut_search_desc'), side: "bottom", align: 'start' } },
-        ...(isMobile ? [{ element: '#locateBtn', popover: { title: t('tut_loc_title'), description: t('tut_loc_desc_mob'), side: "right" } }] : []),
-        { element: '.leaflet-popup', popover: { title: t('tut_popup_title'), description: t('tut_popup_desc'), side: isMobile ? "bottom" : "left", align: 'start' }, onHighlightStarted: () => { document.getElementById('searchInput').value = '712511112230'; window.searchPoint(); } },
+        { 
+            element: '.search-container', 
+            popover: { title: t('tut_search_title'), description: t('tut_search_desc'), side: "bottom", align: 'start' },
+            onDeselected: () => {
+                if (!isMobile) {
+                    document.getElementById('searchInput').value = '712511112230';
+                    if (typeof window.searchPoint === 'function') window.searchPoint();
+                }
+            }
+        },
+        ...(isMobile ? [{ 
+            element: '#locateBtn', 
+            popover: { title: t('tut_loc_title'), description: t('tut_loc_desc_mob'), side: "right" },
+            onDeselected: () => {
+                document.getElementById('searchInput').value = '712511112230';
+                if (typeof window.searchPoint === 'function') window.searchPoint();
+            }
+        }] : []),
+        { 
+            element: '.leaflet-popup', 
+            popover: { title: t('tut_popup_title'), description: t('tut_popup_desc'), side: isMobile ? "bottom" : "left", align: 'start' },
+            onHighlightStarted: () => { 
+                if (!document.querySelector('.leaflet-popup')) {
+                    document.getElementById('searchInput').value = '712511112230'; 
+                    if (typeof window.searchPoint === 'function') window.searchPoint();
+                }
+            } 
+        },
         { element: '.topo-section:nth-of-type(1)', popover: { title: t('tut_topo_title'), description: t('tut_topo_desc'), side: "top" }, onHighlightStarted: () => { const popupBody = document.querySelector('.popup-body'); const target = document.querySelectorAll('.topo-section')[0]; if (popupBody && target) popupBody.scrollTop = target.offsetTop - 20; } },
         { element: '.topo-section:nth-of-type(2)', popover: { title: t('tut_comp_title'), description: t('tut_comp_desc'), side: "top" }, onHighlightStarted: () => { const popupBody = document.querySelector('.popup-body'); const target = document.querySelectorAll('.topo-section')[1]; if (popupBody && target) popupBody.scrollTop = target.offsetTop - 20; } },
         { element: '.topo-section:nth-of-type(3)', popover: { title: t('tut_nav_title'), description: t('tut_nav_desc'), side: "top" }, onHighlightStarted: () => { const popupBody = document.querySelector('.popup-body'); const target = document.querySelectorAll('.topo-section')[2]; if (popupBody && target) popupBody.scrollTop = target.offsetTop - 20; } },
@@ -34,6 +57,11 @@ function getSteps(isMobile) {
         { element: '#faqBtn', popover: { title: t('tut_faq_title'), description: t('tut_faq_desc'), side: "right" } },
         { element: '#tutorialBtn', popover: { title: t('tut_re_title'), description: t('tut_re_desc'), side: "right" } },
         { element: '#bugBtn', popover: { title: t('tut_bug_title'), description: t('tut_bug_desc'), side: "right" } },
+        
+        { element: '#themeToggleBtn', popover: { title: t('tut_theme_title'), description: t('tut_theme_desc'), side: "right" } },
+        { element: '#statsBtn', popover: { title: t('tut_stats_title'), description: t('tut_stats_desc'), side: "right" } },
+        { element: '#langToggleBtn', popover: { title: t('tut_lang_title'), description: t('tut_lang_desc'), side: "right" } },
+        
         { popover: { title: t('tut_end_title'), description: t('tut_end_desc') } }
     ];
     return steps;
@@ -47,7 +75,7 @@ export function initTutorial(map) {
         
         const driverObj = driver({
             ...getDriverConfig(),
-            steps: getSteps(isMobileView),
+            steps: getSteps(isMobileView, map),
             onDestroyed: () => {
                 map.closePopup();
                 map.setView(initialCenter, initialZoom);

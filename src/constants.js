@@ -22,7 +22,8 @@ export const KLASA_OSNOWY = {
 
 export const ZRODLO_DANYCH = {
     SKULICH: 'skulich',
-    KUZNIAR: 'kuzniar',
+    KUZNIAR: 'kuźniar',
+    KUZNIAR_ALT: 'kuzniar',
     UCZELNIA: 'uczelni',
     KRYUS: 'kryus',
     CALKA: 'całka',

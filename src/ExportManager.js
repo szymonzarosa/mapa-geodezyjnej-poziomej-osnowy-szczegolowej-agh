@@ -93,18 +93,17 @@ export class ExportManager {
 
     getVisibleFeatures() {
         let features = []; 
-        Object.keys(this.dataManager.layers).forEach(key => {
-            const checkbox = document.getElementById('layer' + key.charAt(0).toUpperCase() + key.slice(1));
-            if (checkbox && checkbox.checked) {
-                this.dataManager.layers[key].eachLayer(marker => {
-                    if (marker.feature) {
-                        if (this.exportSelectionBounds) { 
-                            if (this.exportSelectionBounds.contains(marker.getLatLng())) features.push(marker.feature); 
-                        } else {
-                            features.push(marker.feature);
+        this.dataManager.allMarkersData.forEach(item => {
+            if (this.map.hasLayer(item.targetGroup)) {
+                if (item.targetGroup.hasLayer(item.layer)) {
+                    if (this.exportSelectionBounds) {
+                        if (this.exportSelectionBounds.contains(item.layer.getLatLng())) {
+                            features.push(item.layer.feature);
                         }
+                    } else {
+                        features.push(item.layer.feature);
                     }
-                });
+                }
             }
         });
         return features;

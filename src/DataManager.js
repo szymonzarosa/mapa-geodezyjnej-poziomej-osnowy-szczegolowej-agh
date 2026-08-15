@@ -82,11 +82,18 @@ export class DataManager {
             
             if (allData.length > 0) {
                 allData.forEach(row => {
-                    const x = parseFloat(row.y_pl2000);
-                    const y = parseFloat(row.x_pl2000);
-                    if (isNaN(x) || isNaN(y)) return;
+                    const easting = parseFloat(row.y_pl2000 || row.Y || row.y);
+                    const northing = parseFloat(row.x_pl2000 || row.X || row.x);
                     
-                    const wgsCoords = proj4('EPSG:2178', 'EPSG:4326', [x, y]);
+                    if (isNaN(easting) || isNaN(northing)) return;
+                    
+                    const zone = Math.floor(easting / 1000000);
+                    let epsg = 'EPSG:2178';
+                    if (zone >= 5 && zone <= 8) {
+                        epsg = 'EPSG:' + (2171 + zone); 
+                    }
+
+                    const wgsCoords = proj4(epsg, 'EPSG:4326', [easting, northing]);
                     this.processMarkerData(row, wgsCoords, false);
                 });
                 successFromSupabase = true;
@@ -140,20 +147,25 @@ export class DataManager {
         
         let targetGroup, isPanstwowa = true, iconType = 'szczegolowa';
 
+        const isOtherSource = zrodlo_val.includes(ZRODLO_DANYCH.SKULICH) ||
+                              zrodlo_val.includes(ZRODLO_DANYCH.KUZNIAR) ||
+                              zrodlo_val.includes(ZRODLO_DANYCH.KUZNIAR_ALT) ||
+                              zrodlo_val.includes(ZRODLO_DANYCH.STARZYKIEWICZ) ||
+                              zrodlo_val.includes(ZRODLO_DANYCH.UCZELNIA);
+
         if (klasa_val.includes(KLASA_OSNOWY.FUNDAMENTALNA)) {
             targetGroup = this.layers.fundamentalna; iconType = 'fundamentalna';
         } else if (klasa_val.includes(KLASA_OSNOWY.BAZOWA)) {
             targetGroup = this.layers.bazowa; iconType = 'bazowa';
         } else if (klasa_val.includes(KLASA_OSNOWY.WYSOKOSCIOWA) || klasa_val.includes(KLASA_OSNOWY.WYSOKOSCIOWA_BEZ_ZNAKU)) {
-            isPanstwowa = !(zrodlo_val.includes(ZRODLO_DANYCH.SKULICH) || zrodlo_val.includes(ZRODLO_DANYCH.KUZNIAR) || zrodlo_val.includes(ZRODLO_DANYCH.UCZELNIA));
+            isPanstwowa = !isOtherSource;
             targetGroup = isPanstwowa ? this.layers.wysokosciowaPanstwowa : this.layers.wysokosciowaInne;
             iconType = 'wysokosciowa';
         } else if (klasa_val.includes(KLASA_OSNOWY.POMIAROWA) || zrodlo_val.includes(ZRODLO_DANYCH.KRYUS) || zrodlo_val.includes(ZRODLO_DANYCH.CALKA)) {
             isPanstwowa = false; iconType = 'pomiarowa';
             targetGroup = this.layers.pomiarowaInne;
         } else {
-            const isOther = zrodlo_val.includes(ZRODLO_DANYCH.SKULICH) || zrodlo_val.includes(ZRODLO_DANYCH.KUZNIAR) || zrodlo_val.includes(ZRODLO_DANYCH.STARZYKIEWICZ);
-            isPanstwowa = !isOther; 
+            isPanstwowa = !isOtherSource;
             targetGroup = isPanstwowa ? this.layers.szczegolowaPanstwowa : this.layers.szczegolowaInne;
             iconType = 'szczegolowa';
         }
@@ -164,6 +176,8 @@ export class DataManager {
         this.pointsLayer[nr.toUpperCase()] = marker;
 
         marker.on('click', () => {
+            this.currentActiveMarker = marker;
+            
             const popupContent = this.generatePopupHTML(row, latlng, nr, x_val, y_val, h_val, dx_val, dy_val, stan_val, zrodlo_val, klasa_val, stabilizacja_val, typ_znaku_val);
             const popupWrapper = document.createElement('div');
             popupWrapper.innerHTML = popupContent;
@@ -179,12 +193,18 @@ export class DataManager {
             reportBtn.addEventListener('click', () => generateReport(nr, latlng[1], x_val, y_val, h_val, typ_znaku_val, stabilizacja_val, stanKlucz, klasa_val));
             popupWrapper.querySelector('#report-btn-container').appendChild(reportBtn);
 
-            L.popup().setLatLng(latlng).setContent(popupWrapper).openOn(this.map);
+            this.currentPopup = L.popup().setLatLng(latlng).setContent(popupWrapper).openOn(this.map);
         });
 
         marker.feature = { type: "Feature", geometry: { type: "Point", coordinates: wgsCoords }, properties: row };
 
         this.allMarkersData.push({ layer: marker, props: row, targetGroup: targetGroup, isLocal: fromLocalJS });
+    }
+
+    refreshPopup() {
+        if (this.currentPopup && this.map.hasLayer(this.currentPopup) && this.currentActiveMarker) {
+            this.currentActiveMarker.fire('click');
+        }
     }
 
     generatePopupHTML(row, latlng, nr, x_val, y_val, h_val, dx_val, dy_val, stan_val, zrodlo_val, klasa_val, stabilizacja_val, typ_znaku_val) {
@@ -212,10 +232,10 @@ export class DataManager {
                     <tr><th>${t('data_source')}</th><td>${escapeHTML(tv(row.zrodlo_danych || row.uwagi || ''))}</td></tr>
                 </table>
                 <div class="topo-section"><div class="topo-title">${t('topo_desc')}</div>
-                    <div class="pdf-actions"><a href="szkice/${nr}.pdf" target="_blank" class="action-btn btn-pdf">PDF</a><a href="szkice/${nr}.jpg" target="_blank" class="action-btn btn-png">JPG</a></div>
+                    <div class="pdf-actions"><a href="opisy_topo/${nr}.pdf" target="_blank" class="action-btn btn-pdf">PDF</a><a href="opisy_topo/${nr}.jpg" target="_blank" class="action-btn btn-png">JPG</a></div>
                 </div>
                 <div class="topo-section"><div class="topo-title">${t('field_compare')}</div>
-                    <div class="pdf-action"><a href="porownania/${nr}.pdf" target="_blank" class="action-btn btn-pdf">PDF</a></div>
+                    <div class="pdf-action"><a href="mpzt/${nr}.pdf" target="_blank" class="action-btn btn-pdf">PDF</a></div>
                 </div>
                 <div class="topo-section"><div class="topo-title">${t('navigation')}</div>
                     <div class="pdf-actions">

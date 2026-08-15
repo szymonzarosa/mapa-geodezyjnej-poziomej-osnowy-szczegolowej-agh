@@ -31,7 +31,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        navigateFallbackDenylist: [/szkice/, /porownania/],
+        navigateFallbackDenylist: [/opisy_topo/, /mpzt/],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'], 
         runtimeCaching: [
           {

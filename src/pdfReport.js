@@ -57,7 +57,7 @@ export const generateReport = function(nr, lng, x, y, h, typ, stab, stan, klasa 
     imgElement.onload = null;
     imgElement.onerror = null;
     
-    imgElement.src = `szkice/${nr}.jpg`;
+    imgElement.src = `opisy_topo/${nr}.jpg`;
 
     if (imgElement.complete) {
         createPdf();

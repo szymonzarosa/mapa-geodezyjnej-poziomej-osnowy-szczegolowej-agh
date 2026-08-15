@@ -60,7 +60,9 @@ export function initUI() {
     const bugModal = document.getElementById('bugModal');
     const bugBtn = document.getElementById('bugBtn');
     const closeBugIcon = document.getElementById('closeBugIcon');
-    const bugForm = document.querySelector('#bugModal form');
+    const bugForm = document.getElementById('bugFormElement');
+    const pointForm = document.getElementById('pointFormElement');
+    const reportTypeRadios = document.querySelectorAll('input[name="reportType"]');
 
     if (bugBtn) {
         bugBtn.addEventListener('click', (e) => {
@@ -75,16 +77,29 @@ export function initUI() {
         if (e.target === bugModal) bugModal.style.display = 'none';
     });
 
-    if (bugForm) {
-        bugForm.addEventListener('submit', function(e) {
+    reportTypeRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (e.target.value === 'bug') {
+                bugForm.style.display = 'block';
+                pointForm.style.display = 'none';
+            } else {
+                bugForm.style.display = 'none';
+                pointForm.style.display = 'block';
+            }
+        });
+    });
+
+    function setupWeb3Form(formElement, submitBtnId) {
+        if (!formElement) return;
+        formElement.addEventListener('submit', function(e) {
             e.preventDefault(); 
-            const hCaptchaResponse = bugForm.querySelector('textarea[name=h-captcha-response]');
+            const hCaptchaResponse = formElement.querySelector('textarea[name=h-captcha-response]');
             if (!hCaptchaResponse || !hCaptchaResponse.value) {
                 alert(t('captcha_req'));
                 return;
             }
 
-            const submitBtn = document.getElementById('sendBugBtn');
+            const submitBtn = document.getElementById(submitBtnId);
             const originalText = submitBtn.innerText;
             
             submitBtn.innerText = t('sending');
@@ -104,8 +119,8 @@ export function initUI() {
             .then(data => {
                 if (data.success) {
                     bugModal.style.display = 'none';
-                    document.getElementById('bugDescription').value = '';
-                    document.getElementById('bugReporter').value = '';
+                    formElement.reset();
+                    alert(t('send_success'));
                 } else {
                     alert(t('send_err'));
                 }
@@ -118,6 +133,53 @@ export function initUI() {
                 submitBtn.innerText = originalText;
                 submitBtn.disabled = false;
             });
+        });
+    }
+
+    setupWeb3Form(bugForm, 'sendBugBtn');
+    setupWeb3Form(pointForm, 'sendPointBtn');
+	
+	const pointPhotoInput = document.getElementById('pointPhotoInput');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const fileUploadDisplay = document.getElementById('fileUploadDisplay');
+    const removeFileBtn = document.getElementById('removeFileBtn');
+
+    if (pointPhotoInput && fileNameDisplay && removeFileBtn) {
+        pointPhotoInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                const file = this.files[0];
+                const validExtensions = ['image/jpeg', 'image/jpg', 'image/png'];
+                
+                if (!validExtensions.includes(file.type)) {
+                    alert(t('point_file_error_ext') || 'Dozwolone są wyłącznie pliki graficzne w formacie JPG lub PNG.');
+                    this.value = '';
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert(t('point_file_error_size') || 'Plik jest zbyt duży. Maksymalny dozwolony rozmiar to 5MB.');
+                    this.value = '';
+                    return;
+                }
+
+                fileNameDisplay.textContent = file.name;
+                fileNameDisplay.style.color = 'var(--text-strong)';
+                removeFileBtn.style.display = 'flex';
+                fileUploadDisplay.style.background = 'rgba(16, 185, 129, 0.1)';
+                fileUploadDisplay.style.borderColor = 'var(--success-color)';
+                fileUploadDisplay.style.color = 'var(--success-color)';
+            }
+        });
+
+        removeFileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            pointPhotoInput.value = '';
+            fileNameDisplay.textContent = t('point_no_file');
+            fileNameDisplay.style.color = 'var(--text-muted)';
+            removeFileBtn.style.display = 'none';
+            fileUploadDisplay.style.background = 'rgba(0, 86, 179, 0.05)';
+            fileUploadDisplay.style.borderColor = 'var(--accent-color)';
+            fileUploadDisplay.style.color = 'var(--accent-color)';
         });
     }
 	

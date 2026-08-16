@@ -294,3 +294,56 @@ body.dark-mode .leaflet-control-scale-line { background: var(--bg-glass); color:
     background-color: var(--accent-color) !important;
     color: white !important;
 }
+
+.modal-close-icon {
+    position: absolute; top: 15px; right: 20px; font-size: 28px; font-weight: bold; color: var(--text-muted); cursor: pointer; line-height: 1; transition: color 0.2s ease; z-index: 10;
+}
+.modal-close-icon:hover { color: var(--danger-color); }
+
+.modal-tabs {
+    display: flex; background: var(--bg-main); border-radius: 8px; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--border-color);
+}
+.modal-tabs input[type="radio"] { display: none; }
+.modal-tabs label {
+    flex: 1; text-align: center; padding: 12px 0; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;
+}
+.modal-tabs input[type="radio"]:checked + label { background: var(--accent-color); color: #ffffff; }
+
+.custom-form { display: flex; flex-direction: column; gap: 15px; }
+.form-group { width: 100%; display: flex; flex-direction: column; }
+
+.form-input {
+    width: 100%; box-sizing: border-box; padding: 12px 15px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); border-radius: 6px; font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus { border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1); }
+.form-input::placeholder { color: var(--text-muted); }
+.form-textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+
+.file-dropzone {
+    position: relative; border: 1px dashed var(--border-color); border-radius: 8px; background: var(--bg-main); transition: all 0.2s ease; overflow: hidden; cursor: pointer; width: 100%; box-sizing: border-box; min-height: 110px; display: flex; align-items: center; justify-content: center; margin-top: 5px;
+}
+.file-dropzone:hover { border-color: var(--accent-color); background: rgba(0, 86, 179, 0.02); }
+.file-dropzone.has-file { border: 1px solid var(--border-color); cursor: default; background: var(--bg-panel); padding: 12px; }
+
+.file-input-hidden { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
+
+.dropzone-state-default { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px; pointer-events: none; }
+.dropzone-icon { color: var(--text-muted); transition: color 0.2s; margin-bottom: 2px; }
+.file-dropzone:hover .dropzone-icon { color: var(--accent-color); }
+.dropzone-text { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.dropzone-subtext { font-size: 11px; color: var(--text-muted); }
+
+.dropzone-state-selected { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 15px; z-index: 20; position: relative; }
+        
+.file-preview-wrapper { width: 50px; height: 50px; border-radius: 6px; overflow: hidden; flex-shrink: 0; background: var(--bg-main); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; }
+.file-preview-image { width: 100%; height: 100%; object-fit: cover; }
+        
+.file-info-wrapper { display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; text-align: left; }
+.file-name { font-size: 13px; font-weight: 600; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-size { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+        
+.remove-file-btn { background: transparent; color: var(--text-muted); border: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 6px; transition: all 0.2s ease; padding: 0; flex-shrink: 0; }
+.remove-file-btn:hover { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+
+.h-captcha-container { display: flex; justify-content: center; margin-top: 5px; }
+.form-info { font-size: 11px; color: var(--text-muted); text-align: center; margin: 0; }

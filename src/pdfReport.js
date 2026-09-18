@@ -1,6 +1,6 @@
 // pdfReport.js
 
-import { showLoader, hideLoader, getPl2000Zone } from './utils.js';
+import { showLoader, hideLoader } from './utils.js';
 import { t, tv, getCurrentLang } from './i18n.js';
 
 export const generateReport = function(nr, lng, x, y, h, typ, stab, stan, klasa = '') {
@@ -12,9 +12,9 @@ export const generateReport = function(nr, lng, x, y, h, typ, stab, stan, klasa 
     const precisionH = isPodstawowa ? 4 : 3;
     
     document.getElementById('reportNr').innerText = `${t('print_point_nr')} ${nr}`;
-    document.getElementById('reportX').innerText = parseFloat(x).toFixed(precisionXY) + ' m';
-    document.getElementById('reportY').innerText = parseFloat(y).toFixed(precisionXY) + ' m';
-    document.getElementById('reportH').innerText = isNaN(parseFloat(h)) ? t('no_data') : parseFloat(h).toFixed(precisionH) + ' m';
+    document.getElementById('reportX').innerText = !isNaN(parseFloat(x)) ? parseFloat(x).toFixed(precisionXY) + ' m' : t('no_data');
+    document.getElementById('reportY').innerText = !isNaN(parseFloat(y)) ? parseFloat(y).toFixed(precisionXY) + ' m' : t('no_data');
+    document.getElementById('reportH').innerText = !isNaN(parseFloat(h)) ? parseFloat(h).toFixed(precisionH) + ' m' : t('no_data');
     document.getElementById('reportType').innerText = tv(typ) || '-';
     document.getElementById('reportStab').innerText = tv(stab) || '-';
     document.getElementById('reportStan').innerText = t(stan).toUpperCase();

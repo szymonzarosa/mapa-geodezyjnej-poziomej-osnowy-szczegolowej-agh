@@ -134,11 +134,19 @@ export class DataManager {
     processMarkerData(row, wgsCoords, fromLocalJS) {
         const latlng = [wgsCoords[1], wgsCoords[0]];
         const nr = String(row.numer_punktu || row.Nr || t('no_data')).trim();
-        const x_val = parseFloat(row.x_pl2000 || row.X);
-        const y_val = parseFloat(row.y_pl2000 || row.Y);
-        const h_val = parseFloat(row.h_evrf2007 || row.H);
-        const dx_val = parseFloat(row.dx || row.dX);
-        const dy_val = parseFloat(row.dy || row.dY);
+
+        const parseCoord = (val1, val2) => {
+            const val = val1 !== undefined && val1 !== null && val1 !== '' ? val1 : val2;
+            if (val === undefined || val === null || val === '') return NaN;
+            return parseFloat(val);
+        };
+
+        const x_val = parseCoord(row.x_pl2000, row.X);
+        const y_val = parseCoord(row.y_pl2000, row.Y);
+        const h_val = parseCoord(row.h_evrf2007, row.H);
+        const dx_val = parseCoord(row.dx, row.dX);
+        const dy_val = parseCoord(row.dy, row.dY);
+        
         const stan_val = String(row.stan_znaku || row.stan || '');
         const zrodlo_val = String(row.zrodlo_danych || row.uwagi || '').toLowerCase();
         const klasa_val = String(row.klasa_punktu || '').toLowerCase();
@@ -227,7 +235,7 @@ export class DataManager {
                     <tr><th>${t('height')}</th><td>${!isNaN(h_val) ? h_val.toFixed(precisionH) + ' m' : t('no_data')}</td></tr>
                     <tr><th>X (PL-2000):</th><td>${!isNaN(x_val) ? x_val.toFixed(precisionXY) + ' m' : t('no_data')}</td></tr>
                     <tr><th>Y (PL-2000):</th><td>${!isNaN(y_val) ? y_val.toFixed(precisionXY) + ' m' : t('no_data')}</td></tr>
-                    ${(stanWizualny !== 'stat_dest' && !isNaN(dx_val)) ? `<tr><th>${t('error_xy')}</th><td>${dx_val.toFixed(2)} / ${dy_val.toFixed(2)} m</td></tr>` : ''}
+                    ${stanWizualny !== 'stat_dest' ? `<tr><th>${t('error_xy')}</th><td>${(!isNaN(dx_val) && !isNaN(dy_val)) ? (dx_val.toFixed(2) + ' / ' + dy_val.toFixed(2) + ' m') : t('no_data')}</td></tr>` : ''}
                     <tr><th>${t('class')}</th><td>${escapeHTML(tv(klasa_val) || tv('szczegółowa'))}</td></tr>
                     <tr><th>${t('data_source')}</th><td>${escapeHTML(tv(row.zrodlo_danych || row.uwagi || ''))}</td></tr>
                 </table>

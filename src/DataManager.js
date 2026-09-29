@@ -223,7 +223,16 @@ export class DataManager {
                            (stan_val.toLowerCase().includes(STAN_ZNAKU.USZKODZONY) ? 'stat_dmg' : 'stat_dest');
         
         const isPodstawowa = klasa_val.includes(KLASA_OSNOWY.FUNDAMENTALNA) || klasa_val.includes(KLASA_OSNOWY.BAZOWA);
-        const precisionXY = 2, precisionH = isPodstawowa ? 4 : 3;
+        const isWysokosciowa = klasa_val.includes(KLASA_OSNOWY.WYSOKOSCIOWA) || klasa_val.includes(KLASA_OSNOWY.WYSOKOSCIOWA_BEZ_ZNAKU);
+        
+        const precisionXY = 2;
+        let precisionH = 2;
+        
+        if (isPodstawowa) {
+            precisionH = 4;
+        } else if (isWysokosciowa) {
+            precisionH = 3;
+        }
 
         return `
         <div class="popup-content">

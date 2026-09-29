@@ -8,8 +8,16 @@ export const generateReport = function(nr, lng, x, y, h, typ, stab, stan, klasa 
     document.title = `${t('report_filename')}_${nr}`;
     
     const isPodstawowa = klasa.toLowerCase().includes('fundamentalna') || klasa.toLowerCase().includes('bazowa');
+    const isWysokosciowa = klasa.toLowerCase().includes('wysokościowa') || klasa.toLowerCase().includes('wysokosciowa');
+    
     const precisionXY = 2;
-    const precisionH = isPodstawowa ? 4 : 3;
+    let precisionH = 2;
+    
+    if (isPodstawowa) {
+        precisionH = 4;
+    } else if (isWysokosciowa) {
+        precisionH = 3;
+    }
     
     document.getElementById('reportNr').innerText = `${t('print_point_nr')} ${nr}`;
     document.getElementById('reportX').innerText = !isNaN(parseFloat(x)) ? parseFloat(x).toFixed(precisionXY) + ' m' : t('no_data');

@@ -53,8 +53,27 @@ export class MapManager {
     }
 
     initWmsLayers() {
-        const kieg = L.tileLayer.wms('https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow', { layers: 'dzialki,numery_dzialek,budynki', format: 'image/png', transparent: true, maxZoom: 22, zIndex: 1000 });
-        const adresy = L.tileLayer.wms('https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej', { layers: 'prg-adresy,prg-ulice,prg-place', format: 'image/png', transparent: true, maxZoom: 22, zIndex: 1001 });
+        const kieg = L.tileLayer.wms('https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow', {
+            layers: 'dzialki,numery_dzialek,budynki',
+            format: 'image/png',
+            transparent: true,
+            version: '1.1.1',
+            crs: L.CRS.EPSG3857,
+            maxZoom: 22,
+            maxNativeZoom: 19,
+            zIndex: 1000
+        });
+
+        const adresy = L.tileLayer.wms('https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej', {
+			layers: 'A07_Punkty_adresowe,A08_Ulice_Powierzchnie,A08_Ulice_Linie',
+			format: 'image/png',
+			transparent: true,
+			version: '1.3.0',
+			crs: L.CRS.EPSG3857,
+			maxZoom: 22,
+			maxNativeZoom: 19,
+			zIndex: 1001
+		});
 
         const handleWmsError = (serviceName) => {
             console.warn(`WMS Server ${serviceName} is not responding.`);
@@ -73,7 +92,10 @@ export class MapManager {
         };
 
         kieg.on('tileerror', () => handleWmsError('KIEG (Działki)'));
-        adresy.on('tileerror', () => handleWmsError('EMUiA (Adresy)'));
+        adresy.on('tileerror', (err) => {
+			console.warn('EMUiA tileerror URL:', err?.tile?.src);
+			handleWmsError('EMUiA (Adresy)');
+		});
 
         return { layerKieg: kieg, layerAdresy: adresy };
     }
